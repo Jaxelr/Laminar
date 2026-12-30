@@ -17,6 +17,10 @@ public sealed record RetryOptions
 
     public double BackoffFactor { get; init; } = 1;
 
+    public bool UseJitter { get; init; }
+
+    public Random RandomSource { get; init; } = Random.Shared;
+
     /// <summary>
     /// Gets the retry predicate. By default, cancellation and resilience rejection are excluded.
     /// </summary>

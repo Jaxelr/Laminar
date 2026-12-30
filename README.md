@@ -224,6 +224,32 @@ Timeout is cooperative: code that ignores cancellation cannot be forcibly stoppe
 the wrapper waits for completion and rejects a late result. Synchronous adapters
 run inline, and delegates without a token cannot observe cancellation while running.
 
+### Retry jitter
+
+Set `UseJitter = true` to spread retries across the backoff window instead of
+retrying at the same fixed intervals:
+
+```csharp
+var retried = operation.Retryable(new RetryOptions
+{
+    MaxRetries = 3,
+    Delay = TimeSpan.FromSeconds(2),
+    BackoffFactor = 2,
+    UseJitter = true
+});
+```
+
+Full jitter independently selects each delay from zero through the calculated
+backoff delay, inclusive. In this example, the retry windows are 0-2, 0-4, and
+0-8 seconds. The backoff delay is capped at the supported timer maximum before
+randomization. A zero base delay remains immediate.
+
+Jitter is disabled by default, preserving existing retry timing. `RandomSource`
+defaults to the thread-safe `Random.Shared`; supply a seeded or custom `Random`
+for reproducible timing. A custom source must support concurrent use when the
+decorated operation is invoked concurrently. Retry budgets, failure selection,
+and caller cancellation are unchanged.
+
 ## Custom patterns
 
 Implement `IOperationResilience` and apply it with `ResilientWith`.
