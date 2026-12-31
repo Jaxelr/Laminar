@@ -22,6 +22,7 @@ public sealed class RetryResilience : IOperationResilience
         }
         ArgumentNullException.ThrowIfNull(options.ShouldHandle);
         ArgumentNullException.ThrowIfNull(options.TimeProvider);
+        ArgumentNullException.ThrowIfNull(options.RandomSource);
         this.options = options;
     }
 
@@ -59,7 +60,12 @@ public sealed class RetryResilience : IOperationResilience
     }
 
     private TimeSpan GetDelay(int attempt)
-        => options.Delay == TimeSpan.Zero ? TimeSpan.Zero : TimeSpan.FromTicks((long) Math.Min(
+    {
+        var delay = options.Delay == TimeSpan.Zero ? TimeSpan.Zero : TimeSpan.FromTicks((long) Math.Min(
             options.Delay.Ticks * Math.Pow(options.BackoffFactor, attempt),
             (uint.MaxValue - 1L) * TimeSpan.TicksPerMillisecond));
+        return options.UseJitter && delay > TimeSpan.Zero
+            ? TimeSpan.FromTicks(options.RandomSource.NextInt64(delay.Ticks + 1))
+            : delay;
+    }
 }

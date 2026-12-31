@@ -15,6 +15,7 @@ public sealed class RetryTimingTests
         {
             Delay = TimeSpan.FromSeconds(2),
             BackoffFactor = factor,
+            UseJitter = false,
             TimeProvider = clock,
         }).Apply<object>(_ => ++calls < 4
             ? throw new InvalidOperationException("transient") : ValueTask.FromResult(Sentinel));
@@ -44,6 +45,7 @@ public sealed class RetryTimingTests
             MaxRetries = 1,
             Delay = Period,
             BackoffFactor = 2,
+            UseJitter = false,
             TimeProvider = clock,
         }).Apply<object>(_ => ++calls % 2 != 0
             ? throw new InvalidOperationException("transient") : ValueTask.FromResult(Sentinel));
@@ -71,6 +73,7 @@ public sealed class RetryTimingTests
         {
             Delay = maximum,
             BackoffFactor = double.MaxValue,
+            UseJitter = false,
             TimeProvider = clock,
         }).Apply(Failure(new InvalidOperationException("exhausted")));
         // Act
@@ -119,7 +122,7 @@ public sealed class RetryTimingTests
         var clock = new RecordingTimeProvider();
         int calls = 0;
         var retried = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var operation = new RetryResilience(new() { Delay = delay, TimeProvider = clock }).Apply<object>(_ =>
+        var operation = new RetryResilience(new() { Delay = delay, UseJitter = false, TimeProvider = clock }).Apply<object>(_ =>
         {
             if (Interlocked.Increment(ref calls) == 1)
             {
@@ -161,6 +164,7 @@ public sealed class RetryTimingTests
         {
             Delay = Period,
             BackoffFactor = factor,
+            UseJitter = false,
             TimeProvider = clock,
         }).Apply<object>(_ =>
         {
