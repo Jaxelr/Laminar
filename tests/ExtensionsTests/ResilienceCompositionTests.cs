@@ -69,13 +69,13 @@ public sealed class ResilienceCompositionTests
         using var gate = new AsyncGate();
         var clock = new RecordingTimeProvider();
         var breaker = Breaker(clock, 1);
-        async ValueTask callback(CancellationToken _)
+        async ValueTask Callback(CancellationToken _)
         {
             log.Add("callback");
             Assert.Equal(1, clock.Created);
             await gate.Wait().Guard();
         }
-        var operation = AllFour(callback, limiter, clock, breaker);
+        var operation = AllFour(Callback, limiter, clock, breaker);
         // Act
         var pending = operation(default).AsTask();
         await gate.Entered;
@@ -110,7 +110,7 @@ public sealed class ResilienceCompositionTests
         var breaker = Breaker(clock, 1);
         var canceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         int calls = 0;
-        async ValueTask callback(CancellationToken token)
+        async ValueTask Callback(CancellationToken token)
         {
             calls++;
             log.Add("callback");
@@ -118,7 +118,7 @@ public sealed class ResilienceCompositionTests
             await gate.Wait().Guard();
             token.ThrowIfCancellationRequested();
         }
-        var operation = AllFour(callback, limiter, clock, breaker);
+        var operation = AllFour(Callback, limiter, clock, breaker);
         // Act
         var pending = operation(caller.Token).AsTask();
         await gate.Entered;
@@ -152,7 +152,7 @@ public sealed class ResilienceCompositionTests
         var clock = new RecordingTimeProvider();
         var breaker = Breaker(clock, 1);
         int calls = 0;
-        ValueTask callback(CancellationToken _)
+        ValueTask Callback(CancellationToken _)
         {
             log.Add($"callback-{++calls}");
             Assert.Equal(calls, clock.Created);
@@ -164,7 +164,7 @@ public sealed class ResilienceCompositionTests
             return ValueTask.CompletedTask;
         }
         // Act
-        await AllFour(callback, limiter, clock, breaker)(default).Guard();
+        await AllFour(Callback, limiter, clock, breaker)(default).Guard();
         // Assert
         Assert.Equal(2, calls);
         Assert.Equal(["acquire", "callback-1", "release", "acquire", "callback-2", "release"], log);

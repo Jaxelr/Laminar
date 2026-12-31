@@ -208,6 +208,12 @@ dotnet_naming_symbols.public_symbols.applicable_kinds = method, property, event,
 dotnet_naming_symbols.parameters.applicable_kinds = parameter
 dotnet_naming_symbols.non_interface_types.applicable_kinds = class, struct, enum, delegate
 dotnet_naming_symbols.interface_types.applicable_kinds = interface
+dotnet_naming_symbols.namespaces.applicable_kinds = namespace
+dotnet_naming_symbols.local_variables.applicable_kinds = local
+dotnet_naming_symbols.local_constants.applicable_kinds = local
+dotnet_naming_symbols.local_constants.required_modifiers = const
+dotnet_naming_symbols.local_functions.applicable_kinds = local_function
+dotnet_naming_symbols.type_parameters.applicable_kinds = type_parameter
 # Naming Styles
 dotnet_naming_style.camel_case.capitalization = camel_case
 dotnet_naming_style.pascal_case.capitalization = pascal_case

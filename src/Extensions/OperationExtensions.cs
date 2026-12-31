@@ -114,12 +114,12 @@ public static class OperationExtensions
     {
         ArgumentNullException.ThrowIfNull(operation);
         ArgumentNullException.ThrowIfNull(resilience);
-        async ValueTask<bool> withResult(CancellationToken cancellationToken)
+        async ValueTask<bool> WithResult(CancellationToken cancellationToken)
         {
             await operation(cancellationToken).ConfigureAwait(false);
             return true;
         }
-        var decorated = resilience.Apply(withResult);
+        var decorated = resilience.Apply(WithResult);
         return async cancellationToken => _ = await decorated(cancellationToken).ConfigureAwait(false);
     }
 
