@@ -2,6 +2,29 @@
 
 All releases, including prereleases, are listed below in newest-first order.
 
+## [0.2.1](https://github.com/Jaxelr/Laminar/releases/tag/v0.2.1) - Unreleased
+
+### Added
+
+- Full jitter for retry delays, enabled by default. Each delay is independently
+  randomized between zero and the capped backoff delay, inclusive.
+- `RetryOptions.UseJitter` and `RandomSource` for opting out of jitter or
+  supplying a reproducible random source. Zero-delay retries remain immediate.
+
+### Compatibility
+
+- Nonzero retry delays are now randomized by default. Set `UseJitter = false`
+  to preserve deterministic backoff timing.
+- Updated the .NET 10 rate-limiting dependency to 11.0.0 while retaining
+  support for .NET 10 and .NET 11.
+
+### Development
+
+- Updated test dependencies to compatible stable releases.
+- Corrected naming-rule configuration and local-function names so formatting
+  checks pass on Windows and Linux.
+- Consolidated retry jitter guidance into the main retry documentation.
+
 ## [0.2.0](https://github.com/Jaxelr/Laminar/releases/tag/v0.2.0) - 2026-11-14
 
 ### Added
