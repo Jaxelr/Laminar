@@ -6,7 +6,7 @@ public sealed class RetryJitterTests
     [InlineData(0L)]
     [InlineData(30000L)]
     [InlineData(100000L)]
-    public async Task Apply_FullJitterIncludesZeroAndBackoffUpperBound(long sample)
+    public async Task Apply_DefaultJitterIncludesZeroAndBackoffUpperBound(long sample)
     {
         // Arrange
         var clock = new RecordingTimeProvider();
@@ -16,7 +16,6 @@ public sealed class RetryJitterTests
         {
             MaxRetries = 1,
             Delay = TimeSpan.FromMilliseconds(10),
-            UseJitter = true,
             RandomSource = random,
             TimeProvider = clock,
         }).Apply<object>(_ => ++calls == 1

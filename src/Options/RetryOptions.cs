@@ -17,7 +17,7 @@ public sealed record RetryOptions
 
     public double BackoffFactor { get; init; } = 1;
 
-    public bool UseJitter { get; init; }
+    public bool UseJitter { get; init; } = true;
 
     public Random RandomSource { get; init; } = Random.Shared;
 

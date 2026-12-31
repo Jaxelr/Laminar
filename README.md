@@ -193,7 +193,7 @@ string result = await resilient(cancellationToken);
 | Pattern | Behavior |
 |---|---|
 | `RateLimitedBy` | Uses any .NET `RateLimiter`; queues according to its options, then throws `RateLimitRejectedException` on rejection. Optional `permitCount` defaults to 1. |
-| `Retryable` | Defaults to 3 retries with no delay. Set `Delay` for fixed delays, or also set `BackoffFactor` for exponential backoff. Cancellation and resilience rejections are excluded by default; customize `ShouldHandle` to select failures. |
+| `Retryable` | Defaults to 3 retries with no delay. Set `Delay` for jittered delays, or also set `BackoffFactor` for exponential backoff. Set `UseJitter = false` for deterministic delays. Cancellation and resilience rejections are excluded by default; customize `ShouldHandle` to select failures. |
 | `TimedOutAfter` | Cancels the operation's token at the deadline and throws `TimeoutRejectedException`. Caller cancellation remains cancellation. |
 | `CircuitBrokenBy` | Opens after consecutive handled failures, throws `CircuitOpenException` while open, and admits one probe after the break duration. A successful probe closes it. |
 
@@ -201,9 +201,11 @@ The last decorator is outermost: `operation.RateLimitedBy(limiter).Retryable()`
 acquires a permit for every attempt; `operation.Retryable().RateLimitedBy(limiter)`
 acquires once for the whole retry sequence.
 
-Retry delays start at `Delay` and are multiplied by `BackoffFactor` for each
-subsequent retry. The factor defaults to 1 (fixed delay) and must be finite and at
-least 1. For example, this retries after 2, 4, and 8 seconds:
+Retry backoff windows start at `Delay` and are multiplied by `BackoffFactor` for
+each subsequent retry. The factor defaults to 1 (constant window) and must be
+finite and at least 1. Jitter randomizes delays within these windows by default.
+Set `UseJitter = false` for deterministic timing. This example retries within
+windows of 0-2, 0-4, and 0-8 seconds:
 
 ```csharp
 var retried = operation.Retryable(new RetryOptions
@@ -223,32 +225,6 @@ limiter's lifetime. Limits are in-process. Retry only operations safe to repeat.
 Timeout is cooperative: code that ignores cancellation cannot be forcibly stopped;
 the wrapper waits for completion and rejects a late result. Synchronous adapters
 run inline, and delegates without a token cannot observe cancellation while running.
-
-### Retry jitter
-
-Set `UseJitter = true` to spread retries across the backoff window instead of
-retrying at the same fixed intervals:
-
-```csharp
-var retried = operation.Retryable(new RetryOptions
-{
-    MaxRetries = 3,
-    Delay = TimeSpan.FromSeconds(2),
-    BackoffFactor = 2,
-    UseJitter = true
-});
-```
-
-Full jitter independently selects each delay from zero through the calculated
-backoff delay, inclusive. In this example, the retry windows are 0-2, 0-4, and
-0-8 seconds. The backoff delay is capped at the supported timer maximum before
-randomization. A zero base delay remains immediate.
-
-Jitter is disabled by default, preserving existing retry timing. `RandomSource`
-defaults to the thread-safe `Random.Shared`; supply a seeded or custom `Random`
-for reproducible timing. A custom source must support concurrent use when the
-decorated operation is invoked concurrently. Retry budgets, failure selection,
-and caller cancellation are unchanged.
 
 ## Custom patterns
 
